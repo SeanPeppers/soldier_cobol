@@ -1,6 +1,4 @@
-      ******************************************************************
       * COP 4020 Group Project: Soldier FSM
-      *
       * A soldier NPC driven by a finite state machine.
       * Input : line 1 = seed (1 to 2147483646)
       *         line 2 = n, the number of iterations (1 to 99999)
@@ -11,7 +9,6 @@
       * R2: a mode is a PIC 9 item with level-88 condition names.
       * R3/R4: the die and the next mode come back through a
       *     BY REFERENCE parameter (COBOL has no return value).
-      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. SOLDIER.
        DATA DIVISION.
@@ -34,11 +31,14 @@
        01  WS-NEXT-MODE            PIC 9.
        01  WS-EVENT                PIC X(6).
            88  EV-NONE             VALUE '-'.
-       01  WS-STATS.
-           05  WS-ENCOUNTERS       PIC 9(5) VALUE 0.
-           05  WS-DEFEATED         PIC 9(5) VALUE 0.
-           05  WS-ESCAPED          PIC 9(5) VALUE 0.
-           05  WS-KIA              PIC 9(5) VALUE 0.
+           88  EV-SPAWN            VALUE 'SPAWN'.
+           88  EV-DEFEAT           VALUE 'DEFEAT'.
+           88  EV-ESCAPE           VALUE 'ESCAPE'.
+           88  EV-KIA              VALUE 'KIA'.
+       01  WS-ENCOUNTERS           PIC 9(5) VALUE 0.
+       01  WS-DEFEATED             PIC 9(5) VALUE 0.
+       01  WS-ESCAPED              PIC 9(5) VALUE 0.
+       01  WS-KIA                  PIC 9(5) VALUE 0.
       * Mode names in the same order as the mode values 1 to 5.
        01  WS-MODE-NAME-DATA.
            05  FILLER              PIC X(10) VALUE 'HOMING'.
@@ -85,25 +85,27 @@
                SET EV-NONE TO TRUE
                EVALUATE TRUE
                    WHEN M-HOMING
-                       CALL 'HOMING' USING BY REFERENCE
-                           WS-SHP WS-EHP WS-SEED WS-STATS
-                           WS-EVENT WS-NEXT-MODE
+                       CALL 'HOMING' USING WS-SHP WS-EHP WS-SEED
+                                           WS-EVENT WS-NEXT-MODE
                    WHEN M-PATROLLING
-                       CALL 'PATROLLING' USING BY REFERENCE
-                           WS-SHP WS-EHP WS-SEED WS-STATS
-                           WS-EVENT WS-NEXT-MODE
+                       CALL 'PATROLLING' USING WS-SHP WS-EHP WS-SEED
+                                               WS-EVENT WS-NEXT-MODE
                    WHEN M-ATTACKING
-                       CALL 'ATTACKING' USING BY REFERENCE
-                           WS-SHP WS-EHP WS-SEED WS-STATS
-                           WS-EVENT WS-NEXT-MODE
+                       CALL 'ATTACKING' USING WS-SHP WS-EHP WS-SEED
+                                              WS-EVENT WS-NEXT-MODE
                    WHEN M-DEFENDING
-                       CALL 'DEFENDING' USING BY REFERENCE
-                           WS-SHP WS-EHP WS-SEED WS-STATS
-                           WS-EVENT WS-NEXT-MODE
+                       CALL 'DEFENDING' USING WS-SHP WS-EHP WS-SEED
+                                              WS-EVENT WS-NEXT-MODE
                    WHEN M-RETREATING
-                       CALL 'RETREATING' USING BY REFERENCE
-                           WS-SHP WS-EHP WS-SEED WS-STATS
-                           WS-EVENT WS-NEXT-MODE
+                       CALL 'RETREATING' USING WS-SHP WS-EHP WS-SEED
+                                               WS-EVENT WS-NEXT-MODE
+               END-EVALUATE
+      * Each summary counter goes up exactly when its event happens.
+               EVALUATE TRUE
+                   WHEN EV-SPAWN   ADD 1 TO WS-ENCOUNTERS
+                   WHEN EV-DEFEAT  ADD 1 TO WS-DEFEATED
+                   WHEN EV-ESCAPE  ADD 1 TO WS-ESCAPED
+                   WHEN EV-KIA     ADD 1 TO WS-KIA
                END-EVALUATE
                MOVE WS-ITER TO O-ITER
                MOVE WS-MODE-NAME(WS-MODE) TO O-MODE
@@ -137,10 +139,8 @@
            STOP RUN.
        END PROGRAM SOLDIER.
 
-      ******************************************************************
       * READ-INT: read one input line as a whole number from 1 to
       * L-MAX. L-STATUS is 'Y' when the line is valid, 'N' otherwise.
-      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. READ-INT.
        DATA DIVISION.
@@ -179,10 +179,8 @@
            GOBACK.
        END PROGRAM READ-INT.
 
-      ******************************************************************
       * ROLL-D6 (R3): Park-Miller generator. Updates the seed through
       * its parameter and returns a die from 1 to 6 in L-DIE.
-      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. ROLL-D6.
        DATA DIVISION.
@@ -200,9 +198,7 @@
            GOBACK.
        END PROGRAM ROLL-D6.
 
-      ******************************************************************
       * HEAL: add L-AMOUNT to the soldier's health, never above 20.
-      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. HEAL.
        DATA DIVISION.
@@ -216,11 +212,9 @@
            GOBACK.
        END PROGRAM HEAL.
 
-      ******************************************************************
       * COMBAT (R5): one exchange of blows. The two thresholds come in
       * BY CONTENT; a threshold of 0 means that side does not attack.
       * SHP, EHP, and the seed are updated through the parameters.
-      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. COMBAT.
        DATA DIVISION.
@@ -232,23 +226,16 @@
        01  L-SHP                   PIC S9(3).
        01  L-EHP                   PIC 9(3).
        01  L-SEED                  PIC 9(10).
-       01  L-STATS.
-           05  L-ENCOUNTERS        PIC 9(5).
-           05  L-DEFEATED          PIC 9(5).
-           05  L-ESCAPED           PIC 9(5).
-           05  L-KIA               PIC 9(5).
        01  L-EVENT                 PIC X(6).
            88  EV-DEFEAT           VALUE 'DEFEAT'.
        PROCEDURE DIVISION USING L-SOLDIER-NEEDS L-ENEMY-NEEDS
-                                L-SHP L-EHP L-SEED
-                                L-STATS L-EVENT.
+                                L-SHP L-EHP L-SEED L-EVENT.
            IF L-SOLDIER-NEEDS > 0
-               CALL 'ROLL-D6' USING BY REFERENCE L-SEED LS-DIE
+               CALL 'ROLL-D6' USING L-SEED LS-DIE
                IF LS-DIE >= L-SOLDIER-NEEDS
-                   CALL 'ROLL-D6' USING BY REFERENCE L-SEED LS-DIE
+                   CALL 'ROLL-D6' USING L-SEED LS-DIE
                    IF LS-DIE >= L-EHP
                        MOVE 0 TO L-EHP
-                       ADD 1 TO L-DEFEATED
                        SET EV-DEFEAT TO TRUE
                    ELSE
                        SUBTRACT LS-DIE FROM L-EHP
@@ -256,20 +243,18 @@
                END-IF
            END-IF
            IF L-EHP > 0 AND L-ENEMY-NEEDS > 0
-               CALL 'ROLL-D6' USING BY REFERENCE L-SEED LS-DIE
+               CALL 'ROLL-D6' USING L-SEED LS-DIE
                IF LS-DIE >= L-ENEMY-NEEDS
-                   CALL 'ROLL-D6' USING BY REFERENCE L-SEED LS-DIE
+                   CALL 'ROLL-D6' USING L-SEED LS-DIE
                    SUBTRACT LS-DIE FROM L-SHP
                END-IF
            END-IF
            GOBACK.
        END PROGRAM COMBAT.
 
-      ******************************************************************
       * KIA-CHECK: a soldier at 0 health or below is killed in action.
       * Health resets, the enemy is gone, and the next mode is HOMING.
       * The caller tests the event to know whether to stop its steps.
-      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. KIA-CHECK.
        DATA DIVISION.
@@ -278,19 +263,12 @@
        LINKAGE SECTION.
        01  L-SHP                   PIC S9(3).
        01  L-EHP                   PIC 9(3).
-       01  L-STATS.
-           05  L-ENCOUNTERS        PIC 9(5).
-           05  L-DEFEATED          PIC 9(5).
-           05  L-ESCAPED           PIC 9(5).
-           05  L-KIA               PIC 9(5).
        01  L-EVENT                 PIC X(6).
            88  EV-KIA              VALUE 'KIA'.
        01  L-NEXT-MODE             PIC 9.
            88  M-HOMING            VALUE 1.
-       PROCEDURE DIVISION USING L-SHP L-EHP L-STATS
-                                L-EVENT L-NEXT-MODE.
+       PROCEDURE DIVISION USING L-SHP L-EHP L-EVENT L-NEXT-MODE.
            IF L-SHP <= 0
-               ADD 1 TO L-KIA
                MOVE WS-START-SHP TO L-SHP
                MOVE 0 TO L-EHP
                SET EV-KIA TO TRUE
@@ -299,10 +277,8 @@
            GOBACK.
        END PROGRAM KIA-CHECK.
 
-      ******************************************************************
       * The five mode programs (R4). All share one parameter list and
       * return the next mode in L-NEXT-MODE.
-      ******************************************************************
        IDENTIFICATION DIVISION.
        PROGRAM-ID. HOMING.
        DATA DIVISION.
@@ -314,11 +290,6 @@
        01  L-SHP                   PIC S9(3).
        01  L-EHP                   PIC 9(3).
        01  L-SEED                  PIC 9(10).
-       01  L-STATS.
-           05  L-ENCOUNTERS        PIC 9(5).
-           05  L-DEFEATED          PIC 9(5).
-           05  L-ESCAPED           PIC 9(5).
-           05  L-KIA               PIC 9(5).
        01  L-EVENT                 PIC X(6).
        01  L-NEXT-MODE             PIC 9.
            88  M-HOMING            VALUE 1.
@@ -326,9 +297,9 @@
            88  M-ATTACKING         VALUE 3.
            88  M-DEFENDING         VALUE 4.
            88  M-RETREATING        VALUE 5.
-       PROCEDURE DIVISION USING L-SHP L-EHP L-SEED L-STATS
+       PROCEDURE DIVISION USING L-SHP L-EHP L-SEED
                                 L-EVENT L-NEXT-MODE.
-           CALL 'ROLL-D6' USING BY REFERENCE L-SEED LS-DIE
+           CALL 'ROLL-D6' USING L-SEED LS-DIE
            CALL 'HEAL' USING BY CONTENT LS-DIE BY REFERENCE L-SHP
            IF L-SHP = WS-FULL-SHP
                SET M-PATROLLING TO TRUE
@@ -351,11 +322,6 @@
        01  L-SHP                   PIC S9(3).
        01  L-EHP                   PIC 9(3).
        01  L-SEED                  PIC 9(10).
-       01  L-STATS.
-           05  L-ENCOUNTERS        PIC 9(5).
-           05  L-DEFEATED          PIC 9(5).
-           05  L-ESCAPED           PIC 9(5).
-           05  L-KIA               PIC 9(5).
        01  L-EVENT                 PIC X(6).
            88  EV-SPAWN            VALUE 'SPAWN'.
        01  L-NEXT-MODE             PIC 9.
@@ -364,16 +330,15 @@
            88  M-ATTACKING         VALUE 3.
            88  M-DEFENDING         VALUE 4.
            88  M-RETREATING        VALUE 5.
-       PROCEDURE DIVISION USING L-SHP L-EHP L-SEED L-STATS
+       PROCEDURE DIVISION USING L-SHP L-EHP L-SEED
                                 L-EVENT L-NEXT-MODE.
            IF L-EHP = 0
-               CALL 'ROLL-D6' USING BY REFERENCE L-SEED LS-DIE
+               CALL 'ROLL-D6' USING L-SEED LS-DIE
                IF LS-DIE = WS-SPAWN-ROLL
                    PERFORM 3 TIMES
-                       CALL 'ROLL-D6' USING BY REFERENCE L-SEED LS-DIE
+                       CALL 'ROLL-D6' USING L-SEED LS-DIE
                        ADD LS-DIE TO L-EHP
                    END-PERFORM
-                   ADD 1 TO L-ENCOUNTERS
                    SET EV-SPAWN TO TRUE
                END-IF
            END-IF
@@ -401,11 +366,6 @@
        01  L-SHP                   PIC S9(3).
        01  L-EHP                   PIC 9(3).
        01  L-SEED                  PIC 9(10).
-       01  L-STATS.
-           05  L-ENCOUNTERS        PIC 9(5).
-           05  L-DEFEATED          PIC 9(5).
-           05  L-ESCAPED           PIC 9(5).
-           05  L-KIA               PIC 9(5).
        01  L-EVENT                 PIC X(6).
            88  EV-KIA              VALUE 'KIA'.
        01  L-NEXT-MODE             PIC 9.
@@ -414,14 +374,12 @@
            88  M-ATTACKING         VALUE 3.
            88  M-DEFENDING         VALUE 4.
            88  M-RETREATING        VALUE 5.
-       PROCEDURE DIVISION USING L-SHP L-EHP L-SEED L-STATS
+       PROCEDURE DIVISION USING L-SHP L-EHP L-SEED
                                 L-EVENT L-NEXT-MODE.
            CALL 'COMBAT' USING BY CONTENT WS-SOLDIER-NEEDS
                                           WS-ENEMY-NEEDS
-                               BY REFERENCE L-SHP L-EHP L-SEED
-                                            L-STATS L-EVENT
-           CALL 'KIA-CHECK' USING BY REFERENCE L-SHP L-EHP L-STATS
-                                               L-EVENT L-NEXT-MODE
+                               BY REFERENCE L-SHP L-EHP L-SEED L-EVENT
+           CALL 'KIA-CHECK' USING L-SHP L-EHP L-EVENT L-NEXT-MODE
            IF EV-KIA
                GOBACK
            END-IF
@@ -448,11 +406,6 @@
        01  L-SHP                   PIC S9(3).
        01  L-EHP                   PIC 9(3).
        01  L-SEED                  PIC 9(10).
-       01  L-STATS.
-           05  L-ENCOUNTERS        PIC 9(5).
-           05  L-DEFEATED          PIC 9(5).
-           05  L-ESCAPED           PIC 9(5).
-           05  L-KIA               PIC 9(5).
        01  L-EVENT                 PIC X(6).
            88  EV-KIA              VALUE 'KIA'.
        01  L-NEXT-MODE             PIC 9.
@@ -461,14 +414,12 @@
            88  M-ATTACKING         VALUE 3.
            88  M-DEFENDING         VALUE 4.
            88  M-RETREATING        VALUE 5.
-       PROCEDURE DIVISION USING L-SHP L-EHP L-SEED L-STATS
+       PROCEDURE DIVISION USING L-SHP L-EHP L-SEED
                                 L-EVENT L-NEXT-MODE.
            CALL 'COMBAT' USING BY CONTENT WS-SOLDIER-NEEDS
                                           WS-ENEMY-NEEDS
-                               BY REFERENCE L-SHP L-EHP L-SEED
-                                            L-STATS L-EVENT
-           CALL 'KIA-CHECK' USING BY REFERENCE L-SHP L-EHP L-STATS
-                                               L-EVENT L-NEXT-MODE
+                               BY REFERENCE L-SHP L-EHP L-SEED L-EVENT
+           CALL 'KIA-CHECK' USING L-SHP L-EHP L-EVENT L-NEXT-MODE
            IF EV-KIA
                GOBACK
            END-IF
@@ -501,11 +452,6 @@
        01  L-SHP                   PIC S9(3).
        01  L-EHP                   PIC 9(3).
        01  L-SEED                  PIC 9(10).
-       01  L-STATS.
-           05  L-ENCOUNTERS        PIC 9(5).
-           05  L-DEFEATED          PIC 9(5).
-           05  L-ESCAPED           PIC 9(5).
-           05  L-KIA               PIC 9(5).
        01  L-EVENT                 PIC X(6).
            88  EV-ESCAPE           VALUE 'ESCAPE'.
            88  EV-KIA              VALUE 'KIA'.
@@ -515,20 +461,18 @@
            88  M-ATTACKING         VALUE 3.
            88  M-DEFENDING         VALUE 4.
            88  M-RETREATING        VALUE 5.
-       PROCEDURE DIVISION USING L-SHP L-EHP L-SEED L-STATS
+       PROCEDURE DIVISION USING L-SHP L-EHP L-SEED
                                 L-EVENT L-NEXT-MODE.
-           CALL 'ROLL-D6' USING BY REFERENCE L-SEED LS-DIE
+           CALL 'ROLL-D6' USING L-SEED LS-DIE
            IF LS-DIE >= WS-ESCAPE-NEEDS
                MOVE 0 TO L-EHP
-               ADD 1 TO L-ESCAPED
                SET EV-ESCAPE TO TRUE
            ELSE
                CALL 'COMBAT' USING BY CONTENT WS-SOLDIER-NEEDS
                                               WS-ENEMY-NEEDS
                                    BY REFERENCE L-SHP L-EHP L-SEED
-                                                L-STATS L-EVENT
-               CALL 'KIA-CHECK' USING BY REFERENCE L-SHP L-EHP L-STATS
-                                                   L-EVENT L-NEXT-MODE
+                                                L-EVENT
+               CALL 'KIA-CHECK' USING L-SHP L-EHP L-EVENT L-NEXT-MODE
                IF EV-KIA
                    GOBACK
                END-IF
