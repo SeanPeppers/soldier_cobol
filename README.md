@@ -8,7 +8,7 @@ The program simulates a soldier NPC that moves between five modes: HOMING, PATRO
 
 Input is two lines: a seed (1 to 2147483646) and the number of iterations (1 to 99999). Anything else prints `INVALID INPUT`.
 
-Seed 1104 with 75 iterations starts and ends like this:
+An excerpt of the run for seed 1104 with 75 iterations (rows omitted):
 
 ```
  ITER  MODE        SHP  EHP  EVENT   NEXT
