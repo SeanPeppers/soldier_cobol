@@ -1,0 +1,87 @@
+ ITER  MODE        SHP  EHP  EVENT   NEXT
+    1  HOMING       11    0  -       HOMING
+    2  HOMING       17    0  -       HOMING
+    3  HOMING       18    0  -       HOMING
+    4  HOMING       20    0  -       PATROLLING
+    5  PATROLLING   20    0  -       PATROLLING
+    6  PATROLLING   20    8  SPAWN   ATTACKING
+    7  ATTACKING    16    8  -       ATTACKING
+    8  ATTACKING    14    8  -       ATTACKING
+    9  ATTACKING    10    3  -       DEFENDING
+   10  DEFENDING    11    0  DEFEAT  PATROLLING
+   11  PATROLLING   11    0  -       PATROLLING
+   12  PATROLLING   11    0  -       PATROLLING
+   13  PATROLLING   11    7  SPAWN   ATTACKING
+   14  ATTACKING    11    3  -       DEFENDING
+   15  DEFENDING    12    0  DEFEAT  PATROLLING
+   16  PATROLLING   12   13  SPAWN   DEFENDING
+   17  DEFENDING     7    7  -       DEFENDING
+   18  DEFENDING     8    4  -       DEFENDING
+   19  DEFENDING     3    2  -       RETREATING
+   20  RETREATING   10    0  KIA     HOMING
+   21  HOMING       11    0  -       HOMING
+   22  HOMING       13    0  -       HOMING
+   23  HOMING       16    0  -       HOMING
+   24  HOMING       20    0  -       PATROLLING
+   25  PATROLLING   20    0  -       PATROLLING
+   26  PATROLLING   20    0  -       PATROLLING
+   27  PATROLLING   20    0  -       PATROLLING
+   28  PATROLLING   20   12  SPAWN   ATTACKING
+   29  ATTACKING    20   10  -       ATTACKING
+   30  ATTACKING    20    8  -       ATTACKING
+   31  ATTACKING    19    3  -       ATTACKING
+   32  ATTACKING    19    1  -       ATTACKING
+   33  ATTACKING    19    0  DEFEAT  PATROLLING
+   34  PATROLLING   19    0  -       PATROLLING
+   35  PATROLLING   19   10  SPAWN   ATTACKING
+   36  ATTACKING    19   10  -       ATTACKING
+   37  ATTACKING    19    7  -       ATTACKING
+   38  ATTACKING    19    2  -       ATTACKING
+   39  ATTACKING    19    0  DEFEAT  PATROLLING
+   40  PATROLLING   19    0  -       PATROLLING
+   41  PATROLLING   19    0  -       PATROLLING
+   42  PATROLLING   19    0  -       PATROLLING
+   43  PATROLLING   19    0  -       PATROLLING
+   44  PATROLLING   19    0  -       PATROLLING
+   45  PATROLLING   19    0  -       PATROLLING
+   46  PATROLLING   19    0  -       PATROLLING
+   47  PATROLLING   19    0  -       PATROLLING
+   48  PATROLLING   19    0  -       PATROLLING
+   49  PATROLLING   19    0  -       PATROLLING
+   50  PATROLLING   19    0  -       PATROLLING
+   51  PATROLLING   19    0  -       PATROLLING
+   52  PATROLLING   19    0  -       PATROLLING
+   53  PATROLLING   19   11  SPAWN   ATTACKING
+   54  ATTACKING    19    8  -       ATTACKING
+   55  ATTACKING    19    7  -       ATTACKING
+   56  ATTACKING    19    7  -       ATTACKING
+   57  ATTACKING    17    6  -       ATTACKING
+   58  ATTACKING    11    2  -       DEFENDING
+   59  DEFENDING    12    2  -       DEFENDING
+   60  DEFENDING     8    1  -       DEFENDING
+   61  DEFENDING     9    0  DEFEAT  PATROLLING
+   62  PATROLLING    9    0  -       PATROLLING
+   63  PATROLLING    9    0  -       PATROLLING
+   64  PATROLLING    9    0  -       PATROLLING
+   65  PATROLLING    9    0  -       PATROLLING
+   66  PATROLLING    9    0  -       PATROLLING
+   67  PATROLLING    9    0  -       PATROLLING
+   68  PATROLLING    9    0  -       PATROLLING
+   69  PATROLLING    9    0  -       PATROLLING
+   70  PATROLLING    9    0  -       PATROLLING
+   71  PATROLLING    9    0  -       PATROLLING
+   72  PATROLLING    9   14  SPAWN   RETREATING
+   73  RETREATING   11   14  -       RETREATING
+   74  RETREATING   13    0  ESCAPE  HOMING
+   75  HOMING       15    0  -       HOMING
+ 
+SUMMARY
+HOMING           9
+PATROLLING      37
+ATTACKING       18
+DEFENDING        8
+RETREATING       3
+ENCOUNTERS       7
+DEFEATED         5
+ESCAPED          1
+KIA              1
